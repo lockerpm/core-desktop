@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
+import { HashRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import store from "./store";
 import LocaleProvider from "./utils/provider";
@@ -18,11 +18,11 @@ root.render(
   <React.Fragment>
     <Provider store={store}>
       <LocaleProvider>
-        <BrowserRouter>
+        <HashRouter>
           <I18nextProvider i18n={i18n}>
             <App />
           </I18nextProvider>
-        </BrowserRouter>
+        </HashRouter>
       </LocaleProvider>
     </Provider>
   </React.Fragment>
