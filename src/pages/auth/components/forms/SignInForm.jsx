@@ -17,9 +17,8 @@ import {
 import formsComponents from "../../../../components/forms";
 
 import userServices from "../../../../services/user";
-import authServices from "../../../../services/auth";
 
-import global from "../../../../web-sh/src/config/global";
+import global from "../../../../config/global";
 import common from "../../../../utils/common";
 
 const { SecurityKey } = formsComponents;
@@ -39,7 +38,7 @@ const SignInForm = (props) => {
   const locale = useSelector((state) => state.system.locale);
   const isConnected = useSelector((state) => state.service.isConnected);
 
-  const ssoAccount = authServices.sso_account();
+  const ssoAccount = common.getSsoAccount();
   const email = ssoAccount?.email;
 
   const [preLogin, setPreLogin] = useState(null)
@@ -85,7 +84,9 @@ const SignInForm = (props) => {
       onSubmit({
         ...values,
         sync_all_platforms: preLogin.sync_all_platforms,
-        unlock_method: values.unlock_method || otherMethod
+        unlock_method: values.unlock_method || otherMethod,
+        kdf: preLogin?.kdf,
+        kdf_iterations: preLogin?.kdf_iterations
       })
     } else {
       handlePrelogin(values)
@@ -119,7 +120,9 @@ const SignInForm = (props) => {
               username: serviceUser?.email,
               hashedPassword: serviceUser?.hashedPassword,
               keyB64: serviceUser?.key,
-              unlock_method: cacheData?.unlock_method || null
+              unlock_method: cacheData?.unlock_method || null,
+              kdf: preLogin?.kdf,
+              kdf_iterations: preLogin?.kdf_iterations
             })
           } else {
             setStep(2)

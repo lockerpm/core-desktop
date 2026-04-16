@@ -24,12 +24,9 @@ import images from "../../assets/images";
 
 import userServices from "../../services/user";
 import authServices from "../../services/auth";
-import commonServices from "../../services/common";
 
-import global from "../../web-sh/src/config/global";
+import global from "../../config/global";
 import common from "../../utils/common";
-
-import '../../web-sh/src/pages/auth/css/auth.scss';
 
 const { SecurityKey } = formsComponents;
 const { Enable2FA } = authComponents;
@@ -104,6 +101,8 @@ const Setup2FA = () => {
       email: preLogin?.email,
       username: preLogin?.email,
       password: values.current_password,
+      kdf: preLogin?.kdf,
+      kdf_iterations: preLogin?.kdf_iterations
     }
     await userServices.users_session(payload).then(async (response) => {
       setFactor2(response);
@@ -126,12 +125,14 @@ const Setup2FA = () => {
       if (preLogin?.require_passwordless && preLogin?.login_method === 'password') {
         global.navigate(global.keys.AUTHENTICATE, {}, { email: preLogin.email });
       } else {
-        await commonServices.unlock_to_vault({
+        await common.un({
           password: currentPassword,
           username: preLogin.email,
           email: preLogin.email,
           sync_all_platforms: preLogin.sync_all_platforms,
-          unlock_method: otherMethod
+          unlock_method: otherMethod,
+          kdf: preLogin.kdf,
+          kdf_iterations: preLogin.kdf_iterations
         })
       }
     }).catch((error) => {
@@ -141,7 +142,7 @@ const Setup2FA = () => {
   }
 
   const signOtherAccount = () => {
-    authServices.update_sso_account(null);
+    authServices.updateSsoAccount(null);
     if (isConnected) {
       service.setCacheData({})
     }

@@ -1,6 +1,6 @@
 import authForms from "../../../../web-sh/src/pages/auth/components/forms";
 
-import SignInForm from "./SignForm";
+import SignInForm from "./SignInForm";
 
 authForms.SignInForm = SignInForm;
 

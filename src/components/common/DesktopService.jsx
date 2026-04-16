@@ -6,8 +6,7 @@ import modalsComponents from '../modals'
 import authServices from '../../services/auth'
 import storeActions from '../../store/actions'
 
-import global from '../../web-sh/src/config/global'
-
+import global from '../../config/global'
 const { PairingConfirmModal } = modalsComponents;
 
 function DesktopService() {

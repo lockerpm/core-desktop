@@ -25,13 +25,10 @@ import images from "../../assets/images";
 import userServices from "../../services/user";
 import coreServices from "../../services/core";
 import authServices from "../../services/auth";
-import commonServices from "../../services/common";
 
-import global from "../../web-sh/src/config/global";
+import global from "../../config/global";
 import common from "../../utils/common";
 import jsCore from "../../web-sh/src/core-js"
-
-import '../../web-sh/src/pages/auth/css/auth.scss';
 
 const { ChangePassword, SecurityKey } = formsComponents;
 const { EnterOtp } = authComponents;
@@ -140,6 +137,8 @@ const Authenticate = () => {
       email: currentPage.query?.email,
       username: currentPage.query?.email,
       password: values.current_password,
+      kdf: preLogin?.kdf,
+      kdf_iterations: preLogin.kdf_iterations
     }
     await userServices.users_session(payload).then(async (response) => {
       if (response.is_factor2) {
@@ -175,6 +174,8 @@ const Authenticate = () => {
       ...payload,
       email: preLogin?.email,
       password: currentPassword,
+      kdf: preLogin?.kdf,
+      kdf_iterations: preLogin?.kdf_iterations
     }).then(async (response) => {
       setUserSession({ ...payload, ...response });
       if (preLogin?.is_password_changed) {
@@ -198,7 +199,9 @@ const Authenticate = () => {
           full_name: data.full_name || newFullName,
           new_password: data.new_password,
           token: currentPage?.query?.token,
-          login_method: preLogin?.require_passwordless ? 'passwordless' : preLogin.login_method
+          login_method: preLogin?.require_passwordless ? 'passwordless' : preLogin.login_method,
+          kdf: preLogin?.kdf,
+          kdf_iterations: preLogin?.kdf_iterations
         })
       } else {
         authServices.update_access_token_type(userSession.token_type)
@@ -214,7 +217,9 @@ const Authenticate = () => {
           username: preLogin.email,
           password: currentPassword,
           new_password: data.new_password,
-          login_method: preLogin?.require_passwordless ? 'passwordless' : preLogin.login_method
+          login_method: preLogin?.require_passwordless ? 'passwordless' : preLogin.login_method,
+          kdf: preLogin?.kdf,
+          kdf_iterations: preLogin?.kdf_iterations
         })
       }
       global.pushSuccess(t('notification.success.change_password.changed'));
@@ -232,13 +237,15 @@ const Authenticate = () => {
       username: preLogin.email,
       email: preLogin.email,
       sync_all_platforms: preLogin.sync_all_platforms,
-      unlock_method: otherMethod
+      unlock_method: otherMethod,
+      kdf: preLogin.kdf,
+      kdf_iterations: preLogin.kdf_iterations
     }
-    await commonServices.unlock_to_vault(payload)
+    await common.unlockToVault(payload)
   }
 
   const signOtherAccount = () => {
-    authServices.update_sso_account(null);
+    common.updateSsoAccount(null);
     if (isConnected) {
       service.setCacheData({})
     }

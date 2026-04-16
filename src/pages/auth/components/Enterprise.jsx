@@ -15,7 +15,6 @@ import {
 import authFormsComponents from "./forms";
 
 import ssoConfigServices from "../../../web-sh/src/services/sso-config";
-import authServices from "../../../services/auth";
 
 import common from "../../../utils/common";
 
@@ -35,7 +34,7 @@ const Enterprise = (props) => {
   const [existed, setExisted] = useState(false);
   const [checking, setChecking] = useState(false);
 
-  const ssoAccount = authServices.sso_account();
+  const ssoAccount = common.getSsoAccount();
 
   useEffect(() => {
     checkExist();
@@ -67,7 +66,7 @@ const Enterprise = (props) => {
         setChecking(true)
         const cacheData = await service.getCacheData();
         if (cacheData?.email) {
-          authServices.update_sso_account({ email: cacheData.email })
+          common.updateSsoAccount({ email: cacheData.email })
           setStep(1);
         }
         setChecking(false)
@@ -89,7 +88,7 @@ const Enterprise = (props) => {
   })
 
   const signOtherAccount = () => {
-    authServices.update_sso_account(null);
+    common.updateSsoAccount(null);
     if (isConnected) {
       service.setCacheData({})
     }

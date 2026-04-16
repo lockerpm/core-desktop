@@ -28,17 +28,13 @@ import images from "../../assets/images";
 import commonServices from "../../services/common";
 import authServices from "../../services/auth";
 
-import global from "../../web-sh/src/config/global";
+import global from "../../config/global";
 import common from "../../utils/common";
 
-import '../../web-sh/src/pages/auth/css/auth.scss';
-
-const { SecurityKey } = formsComponents;
-const { Logo } = authComponents;
-
-const { AuthBgImage } = images;
-
 const Lock = () => {
+  const { SecurityKey } = formsComponents;
+  const { Logo } = authComponents;
+  const { AuthBgImage } = images;
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -59,7 +55,7 @@ const Lock = () => {
   const query = common.convertStringToQuery(location.search);
 
   useEffect(() => {
-    commonServices.fetch_user_info();
+    common.fetchUserInfo();
   }, [])
 
   useEffect(() => {
@@ -106,9 +102,11 @@ const Lock = () => {
       email: userInfo.email,
       username: userInfo.email,
       sync_all_platforms: userInfo.sync_all_platforms,
-      unlock_method: values.unlock_method || otherMethod
+      unlock_method: values.unlock_method || otherMethod,
+      kdf: userInfo.kdf,
+      kdf_iterations: userInfo.kdf_iterations
     }
-    await commonServices.unlock_to_vault(payload, query, () => {
+    await common.unlockToVault(payload, query, () => {
       const returnUrl = query?.return_url ? decodeURIComponent(query?.return_url) : '/';
       navigate(returnUrl);
     })
@@ -147,174 +145,8 @@ const Lock = () => {
     setLogging(false);
   }
 
-  const Footer = <Row gutter={[8, 0]}>
-    <Col span={12}>
-      <Button
-        className="w-full"
-        size="large"
-        htmlType="submit"
-        disabled={callingAPI}
-        loading={logging}
-        onClick={() => handleLogout()}
-      >
-        {t('sidebar.logout')}
-      </Button>
-    </Col>
-    <Col span={12}>
-      <Button
-        className="w-full"
-        size="large"
-        type="primary"
-        htmlType="submit"
-        disabled={logging}
-        loading={callingAPI}
-        onClick={handleUnlock}
-      >
-        {t('lock.unlock')}
-      </Button>
-    </Col>
-  </Row>
-
   return (
-    <Spin spinning={isLoading || loading}>
-      <div
-        className="auth-page"
-      >
-        <div
-          className="w-[600px]"
-          style={{
-            backgroundImage: `url(${AuthBgImage})`,
-            backgroundSize: 'contain',
-            paddingTop: 62,
-            height: 'max-content'
-          }}
-        >
-          <Logo />
-          <div className="flex items-center justify-center">
-            <Card
-              className="w-[430px]"
-              bodyStyle={{
-                padding: '32px'
-              }}
-            >
-              <div className="w-full flex items-center">
-                {
-                  step > 1 && <Button
-                    className="mr-2"
-                    type={'text'}
-                    icon={<ArrowLeftOutlined />}
-                    onClick={() => setStep(step - 1)}
-                  />
-                }
-                <p className="text-2xl font-semibold">
-                  {t('lock.title')}
-                </p>
-              </div>
-              <p className="mb-6 mt-2">
-                {description}
-              </p>
-              <Form
-                form={form}
-                key={locale}
-              >
-                <Form.Item>
-                  <Input
-                    placeholder={t('auth_pages.username')}
-                    prefix={
-                      <Avatar
-                        src={userInfo?.avatar}
-                      >
-                        {userInfo?.email.slice(0, 1)?.toUpperCase()}
-                      </Avatar>
-                    }
-                    value={userInfo?.name || userInfo?.email}
-                    size="large"
-                    readOnly={true}
-                  />
-                </Form.Item>
-                <div>
-                  {
-                    !!serviceUser && <div>
-                      {Footer}
-                    </div>
-                  }
-                  {
-                    !serviceUser && <div>
-                      {
-                        step === 1 && !otherMethod && <div>
-                          {
-                            userInfo?.login_method === 'password' && <div>
-                              <Form.Item
-                                name="password"
-                                noStyle
-                                rules={[
-                                  global.rules.REQUIRED(t('lock.password')),
-                                ]}
-                              >
-                                <Input.Password
-                                  placeholder={t('lock.password')}
-                                  size="large"
-                                  disabled={callingAPI || logging}
-                                  onPressEnter={handleUnlock}
-                                />
-                              </Form.Item>
-                              <div className="mt-6">
-                                {Footer}
-                              </div>
-                            </div>
-                          }
-                          <div>
-                            {
-                              userInfo?.login_method === 'password' && <p className="my-4 text-center">
-                                {t('auth_pages.sign_in.or_login_with')}
-                              </p>
-                            }
-                            <Button
-                              className="w-full"
-                              size="large"
-                              ghost
-                              type="primary"
-                              icon={<UsbOutlined />}
-                              disabled={loading || callingAPI}
-                              onClick={() => setOtherMethod('security_key')}
-                            >
-                              {t('auth_pages.sign_in.your_security_key')}
-                            </Button>
-                          </div>
-                        </div>
-                      }
-                      {
-                        step === 1 && otherMethod === 'security_key' && <div>
-                          <SecurityKey
-                            changing={callingAPI}
-                            isLogin={true}
-                            userInfo={userInfo}
-                            onConfirm={(password) => handleSubmit({
-                              password
-                            })}
-                          />
-                        </div>
-                      }
-                      {
-                        !callingAPI && <Button
-                          className="w-full mt-6"
-                          size="large"
-                          htmlType="submit"
-                          loading={logging}
-                          onClick={() => handleLogout()}
-                        >
-                          {t('sidebar.logout')}
-                        </Button>
-                      }
-                    </div>
-                  }
-                </div>
-              </Form>
-            </Card>
-          </div>
-        </div>
-      </div>
-    </Spin>
+    <></>
   );
 }
 
